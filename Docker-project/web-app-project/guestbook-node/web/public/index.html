@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guestbook</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Guestbook</h1>
+    <p class="sub">Express + MongoDB, two containers.</p>
+
+    <form id="entry-form">
+      <input id="name-input" type="text" maxlength="100"
+             placeholder="Your name..." autocomplete="off" required>
+      <button type="submit">Sign</button>
+    </form>
+
+    <p id="message" class="message" hidden></p>
+    <ul id="entry-list"></ul>
+    <p id="empty" class="empty" hidden>Nobody has signed yet.</p>
+
+    <footer>
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">checking...</span>
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
