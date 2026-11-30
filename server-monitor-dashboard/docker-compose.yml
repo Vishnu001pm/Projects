@@ -1,0 +1,37 @@
+
+services :
+  django :
+    build :
+      context : .
+    ports :
+      - "8000:8000"
+    networks :
+      - server-monitor
+
+    environment :
+       DB_NAME: ${DB_NAME}
+       DB_USER: ${DB_USER}
+       DB_PASSWORD: ${DB_PASSWORD}
+       DB_HOST: mysql-service
+       DB_PORT: ${DB_PORT}
+
+    volumes:
+      - /proc:/host/proc:ro
+      - /:/host/root:ro
+
+  mysql-service :
+    image : mysql:latest
+    ports :
+      - "3306:3306"
+    networks :
+      - server-monitor
+
+    environment :
+      MYSQL_ROOT_PASSWORD : ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE : ${DB_NAME}
+      MYSQL_USER : ${DB_USER}
+      MYSQL_PASSWORD : ${DB_PASSWORD}
+
+networks :
+  server-monitor : 
+
