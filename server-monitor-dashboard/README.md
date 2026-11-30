@@ -33,33 +33,6 @@ Host Path	Container Path	Purpose
 
 Both mounts use read-only (:ro) permissions.
 
-Project Structure
-
-server-monitor-dashboard/
-├── dashboard/
-│   ├── migrations/
-│   │   ├── __init__.py
-│   │   └── 0001_initial.py
-│   ├── templates/
-│   │   └── dashboard/
-│   │       └── index.html
-│   ├── __init__.py
-│   ├── apps.py
-│   ├── models.py
-│   └── views.py
-├── monitor_project/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── Dockerfile
-├── docker-compose.yml
-├── entrypoint.sh
-├── manage.py
-├── requirements.txt
-├── README.md
-├── .env
-└── .gitignore
 
 Prerequisites
 
@@ -86,90 +59,13 @@ Do not commit .env to GitHub.
 
 The Dockerfile builds the Django application image.
 
-FROM python:3.12-slim
-WORKDIR /app
-RUN apt update && apt upgrade -y
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY . .
-EXPOSE 8000
-CMD ["sh", "entrypoint.sh"]
 
 3. Docker Compose
 
-The Compose file defines the Django and MySQL services.
-
-services:
-  django:
-    build:
-      context: .
-    ports:
-      - "8000:8000"
-    networks:
-      - server-monitor
-    environment:
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT}
-    volumes:
-      - /proc:/host/proc:ro
-      - /:/host/root:ro
-  mysql-service:
-    image: mysql:latest
-    ports:
-      - "3306:3306"
-    networks:
-      - server-monitor
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-networks:
-  server-monitor:
+The Compose file defines the Django and MySQL 
 
 Docker Compose automatically creates the application network and builds the Django image from the local Dockerfile.
 
-4. Automatic Startup and Database Migrations
-
-The entrypoint.sh script automates application startup.
-
-#!/bin/sh
-set -e
-echo "Waiting for MySQL..."
-python - <<'PY'
-import os, time, pymysql
-for attempt in range(60):
-    try:
-        conn = pymysql.connect(
-            host=os.environ.get("DB_HOST", "mysql-service"),
-            port=int(os.environ.get("DB_PORT", "3306")),
-            user=os.environ["DB_USER"],
-            password=os.environ["DB_PASSWORD"],
-            database=os.environ["DB_NAME"],
-            connect_timeout=3,
-        )
-        conn.close()
-        print("MySQL is ready.")
-        break
-    except Exception:
-        if attempt == 59:
-            raise
-        time.sleep(2)
-PY
-python manage.py migrate --noinput
-exec gunicorn monitor_project.wsgi:application --bind 0.0.0.0:8000
-
-Startup sequence:
-
-1. Checks MySQL connectivity.
-2. Waits until MySQL is ready.
-3. Applies Django database migrations automatically.
-4. Starts Gunicorn to serve the Django application.
-
-This removes the need to manually enter the Django container to apply database migrations.
 
 Deployment
 
@@ -179,15 +75,15 @@ docker compose up -d --build
 
 Check container status:
 
-docker compose ps
+docker ps
 
 View Django logs:
 
-docker compose logs django
+docker logs django
 
 View MySQL logs:
 
-docker compose logs mysql-service
+docker logs mysql-service
 
 Access the dashboard:
 
@@ -232,8 +128,6 @@ This project demonstrates practical experience with:
 * Docker Compose service orchestration.
 * Container networking and service discovery.
 * Environment variable management.
-* Django and MySQL integration.
-* Automated database migrations.
 * Container startup scripting.
 * Gunicorn application serving.
 * Host system monitoring using read-only bind mounts.
