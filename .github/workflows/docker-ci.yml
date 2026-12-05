@@ -16,4 +16,4 @@
        - name : checkout source code
          uses : actions/checkout@v4
        - name: Build Docker image
-         run: docker build -t test-tracker-v:1 /devops-projects/Docker-project/web-app-project/task-tracker/web 
+         run: docker build -t test-tracker-v:1 . /devops-projects/Docker-project/web-app-project/task-tracker/web 
