@@ -4,7 +4,7 @@
   push:
     branches:
       - main
-    path:
+    paths:
       - 'devops-projects/Docker-project/web-app-project/task-tracker/web/**'
       - '.github/workflows/docker-ci.yml'
 
