@@ -10,10 +10,23 @@
 
 
  jobs:
+#docker image build
    docker-build:
      runs-on: ubuntu-latest
      steps:
        - name : checkout source code
          uses : actions/checkout@v4
        - name: Build Docker image
-         run: docker build -t test-tracker-v:1 ./Docker-project/web-app-project/task-tracker/web 
+         run: docker build -t test-tracker-v:1 ./Docker-project/web-app-project/task-tracker/web
+
+#dockerhub push   
+       - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: |
+          docker tag test-tracker-v:1 ${{ secrets.DOCKERHUB_USERNAME }}/task-tracker:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/task-tracker:latest
