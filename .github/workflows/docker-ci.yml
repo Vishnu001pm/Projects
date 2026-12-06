@@ -4,11 +4,9 @@
   push:
     branches:
       - main
-    paths:
-      - 'Docker-project/web-app-project/task-tracker/web/**'
+    paths:  
+      - 'cicd/github_actions/task-tracker/web/**'
       - '.github/workflows/docker-ci.yml'
-
-
  jobs:
 #docker image build
    docker-build:
@@ -17,7 +15,7 @@
        - name : checkout source code
          uses : actions/checkout@v4
        - name: Build Docker image
-         run: docker build -t test-tracker-v:1 ./Docker-project/web-app-project/task-tracker/web
+         run: docker build -t test-tracker-v:1 ./cicd/github_actions/task-tracker/web
 
        - name: Run automated tests
          run: docker run --rm --entrypoint pytest test-tracker-v:1 
