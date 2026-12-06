@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Task Tracker</h1>
+    <p class="sub">Flask + PostgreSQL, two containers.</p>
+
+    <form id="task-form">
+      <input id="task-input" type="text" maxlength="200"
+             placeholder="Add a task..." autocomplete="off" required>
+      <button type="submit">Add</button>
+    </form>
+
+    <p id="message" class="message" hidden></p>
+    <ul id="task-list"></ul>
+    <p id="empty" class="empty" hidden>No tasks yet.</p>
+
+    <footer>
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">checking...</span>
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
