@@ -1,32 +1,49 @@
- name : Task Tracker Docker CI
+name: Task Tracker Docker CI
 
- on: 
+on:
   push:
     branches:
       - main
-    paths:  
+    paths:
       - 'cicd/github_actions/task-tracker/web/**'
       - '.github/workflows/docker-ci.yml'
- jobs:
-#docker image build
-   docker-build:
-     runs-on: ubuntu-latest
-     steps:
-       - name : checkout source code
-         uses : actions/checkout@v4
-       - name: Build Docker image
-         run: docker build -t test-tracker-v:1 ./cicd/github_actions/task-tracker/web
 
-       - name: Run automated tests
-         run: docker run --rm --entrypoint pytest test-tracker-v:1 
-#dockerhub push   
-       - name: Login to Docker Hub
-         uses: docker/login-action@v3
-         with:
-           username: ${{ secrets.DOCKERHUB_USERNAME }}
-           password: ${{ secrets.DOCKERHUB_TOKEN }}
+jobs:
+  docker-build:
+    runs-on: ubuntu-latest
 
-       - name: Push Docker image
-         run: |
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: tasks
+          POSTGRES_USER: tasks_user
+          POSTGRES_PASSWORD: testpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tasks_user -d tasks"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t test-tracker-v:1 ./cicd/github_actions/task-tracker/web
+
+      - name: Run automated tests
+        run: docker run --rm --network host -e DB_HOST=localhost -e DB_NAME=tasks -e DB_USER=tasks_user -e DB_PASSWORD=testpassword --entrypoint pytest test-tracker-v:1
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: |
           docker tag test-tracker-v:1 ${{ secrets.DOCKERHUB_USERNAME }}/task-tracker:latest
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/task-tracker:latest
