@@ -19,5 +19,5 @@ jobs:
       - name: Build Docker image
         run: docker build -t employee-management:v1 ./cicd/github_actions/employee-app
 
-      - name:run: docker run --rm --entrypoint python employee-management:v1 -m pytest
-        run: docker run --rm --entrypoint pytest employee-management:v1
+      - name: Run automated tests
+        run: docker run --rm --entrypoint python employee-management:v1 -m pytest
