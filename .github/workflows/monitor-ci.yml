@@ -23,4 +23,7 @@ jobs:
           cd server-monitor-dashboard
           docker compose up -d --build
 
-     
+      - name: Django tests
+        run : |
+          cd server-monitor-dashboard
+          docker compose exec django python manage.py test
