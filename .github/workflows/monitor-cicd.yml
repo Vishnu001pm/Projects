@@ -45,6 +45,6 @@ jobs:
          password: ${{ secrets.DOCKERHUB_TOKEN }}
         
       - name: pushing docker image
-      - run :
+      - run : |
          docker tag server-monitor:v1 ${{ secrets.DOCKERHUB_USERNAME }}/server-monitor:v1
          docker push ${{ secrets.DOCKERHUB_USERNAME }}/server-monitor:v1
