@@ -10,7 +10,7 @@ on :
 
 
 jobs:
-
+ 
   build-test:
     runs-on: ubuntu-latest
    
@@ -52,3 +52,20 @@ jobs:
         run : |
          docker tag server-monitor:v1 ${{ secrets.DOCKERHUB_USERNAME }}/server-monitor:v1
          docker push ${{ secrets.DOCKERHUB_USERNAME }}/server-monitor:v1
+
+  
+  deploy :
+    needs: build-test
+    runs-on: ubuntu-latest
+    
+    steps :
+      - name: Deploy to aws ec2
+        uses: appleboy/ssh-action@v1.2.0
+        with: 
+          host: ${{secret.EC2_HOST}}
+          username: ${{secret.EC2_SSH_KEY}}
+    
+        sript: |
+
+          cd server-monitor-dashboard
+          docker compose up -d --build 
