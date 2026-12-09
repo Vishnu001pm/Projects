@@ -6,7 +6,7 @@ on :
       - main
     paths:
       - 'server-monitor-dashboard/**'
-      - '.github/workflows/monitor-ci.yml'
+      - '.github/workflows/monitor-cicd.yml'
 
 
 jobs:
@@ -30,7 +30,7 @@ jobs:
 
   push-image: 
     needs : build-test
-    runs-on: ubuntu-latests
+    runs-on: ubuntu-latest
    
     steps: 
       - name: build image
