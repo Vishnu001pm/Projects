@@ -26,7 +26,7 @@ jobs:
       - name: Django tests
         run : |
           cd server-monitor-dashboard
-          docker compose exec django python manage.\          py test
+          docker compose exec django python manage.py test
 
   push-image: 
     needs : build-test
