@@ -1,6 +1,7 @@
 
 services :
   django :
+    image: server-monitor:v1
     build :
       context : .
     ports :
